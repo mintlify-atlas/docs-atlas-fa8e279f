@@ -1,97 +1,80 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "imagemin CLI"
+description: "Minify images seamlessly from the command line. Compress PNG, JPEG, GIF, SVG, and WebP files with configurable plugins."
 ---
 
-## Setting up
-
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install imagemin CLI globally with npm in seconds.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Basic Usage" icon="terminal" href="/usage/basic-usage">
+    Start minifying images with simple commands.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Plugins" icon="puzzle-piece" href="/plugins/overview">
+    Extend with plugins for any image format.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="CLI Reference" icon="book" href="/reference/cli-options">
+    Full reference for all flags and options.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What is imagemin CLI?
 
-Everything you need to create world-class documentation.
+imagemin CLI is a command-line interface for [imagemin](https://github.com/imagemin/imagemin), the Node.js image minification library. It lets you compress images directly from your terminal, integrate into build pipelines, and automate image optimization without writing any code.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+```bash
+$ imagemin images/* --out-dir=build
+3 images minified
+```
 
-## Need inspiration?
+## Key features
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="Multiple formats" icon="image">
+    Compress PNG, JPEG, GIF, SVG, and WebP files using format-specific optimizers.
+  </Card>
+  <Card title="Glob patterns" icon="asterisk">
+    Process entire directories or match files using shell glob patterns.
+  </Card>
+  <Card title="Pipe support" icon="pipe-section">
+    Use stdin/stdout for Unix-style pipelines and shell script integration.
+  </Card>
+  <Card title="Plugin system" icon="plug">
+    Override defaults or add new plugins with per-plugin option control.
+  </Card>
+</CardGroup>
+
+## Quick example
+
+<Steps>
+  <Step title="Install globally">
+    ```bash
+    npm install --global imagemin-cli
+    ```
+  </Step>
+  <Step title="Minify a folder of images">
+    ```bash
+    imagemin images/* --out-dir=build
+    ```
+  </Step>
+  <Step title="Check the result">
+    ```bash
+    3 images minified
+    ```
+  </Step>
+</Steps>
+
+## Default plugins
+
+imagemin CLI ships with four optional plugins pre-configured. Install them to enable format-specific compression:
+
+| Plugin | Format | Purpose |
+|--------|--------|---------|
+| `imagemin-gifsicle` | GIF | Lossless GIF optimizer |
+| `imagemin-jpegtran` | JPEG | Lossless JPEG optimizer |
+| `imagemin-optipng` | PNG | Lossless PNG optimizer |
+| `imagemin-svgo` | SVG | SVG optimizer |
+
+<Note>
+  Default plugins are optional dependencies. Install them individually or all at once as needed. You can also override defaults with any `imagemin-*` plugin from npm.
+</Note>

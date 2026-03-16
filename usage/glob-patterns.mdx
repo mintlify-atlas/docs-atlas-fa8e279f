@@ -1,0 +1,81 @@
+---
+title: "Glob patterns"
+description: "Use glob patterns and multiple path arguments to minify entire directories or selected groups of images in one command."
+---
+
+Imagemin CLI accepts multiple positional arguments. Internally, these are collected into `cli.input`, an array of strings. Each entry can be a literal file path or a glob pattern that the shell expands before passing to imagemin.
+
+## Single directory glob
+
+Match all files in a directory with `*`:
+
+```bash
+imagemin images/* --out-dir=build
+```
+
+The shell expands `images/*` into individual file paths before imagemin receives them. Imagemin writes optimized versions of every matched file into the `build` directory.
+
+## Multiple input paths
+
+Because `cli.input` is an array, you can pass multiple paths or globs as separate arguments in the same command:
+
+```bash
+imagemin images/* icons/* --out-dir=build
+```
+
+Both `images/*` and `icons/*` are expanded by the shell, combined into a single input list, and all matching files are written to `build`.
+
+<CodeGroup>
+
+```bash Two directories
+imagemin images/* icons/* --out-dir=build
+```
+
+```bash Explicit file list
+imagemin logo.png banner.jpg hero.svg --out-dir=build
+```
+
+```bash Mixed paths and globs
+imagemin logo.png images/* --out-dir=build
+```
+
+</CodeGroup>
+
+## Shell globs vs imagemin path processing
+
+<Info>
+  Glob expansion is performed by your shell, not by imagemin. By the time imagemin runs, it receives a plain list of file paths. This means:
+
+  - Glob behaviour (which files match, how `*` and `**` work) depends on your shell, not on imagemin.
+  - Imagemin itself iterates over the resulting array of paths using the `imagemin` API.
+</Info>
+
+## Brace expansion on non-Windows platforms
+
+Shells on Linux and macOS support brace expansion syntax (`{a,b}`), which lets you express arrays concisely in a single argument. This is particularly useful when passing multiple values to a plugin option:
+
+```bash
+imagemin foo.png --plugin.pngquant.quality={0.1,0.2} > foo-optimized.png
+```
+
+The shell expands `{0.1,0.2}` into two separate `--plugin.pngquant.quality` arguments before imagemin parses them.
+
+<Warning>
+  Brace expansion is not supported on Windows. Use the long form instead:
+
+  ```bash
+  imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+  ```
+</Warning>
+
+## Output directory is required for multiple files
+
+When your glob or argument list resolves to more than one file, you must specify `--out-dir`. Imagemin cannot write multiple files to stdout:
+
+```bash
+# Correct
+imagemin images/* --out-dir=build
+
+# Error: Cannot write multiple files to stdout, specify `--out-dir`
+imagemin images/*
+```

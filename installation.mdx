@@ -1,0 +1,94 @@
+---
+title: "Installation"
+description: "Install imagemin CLI globally and set up the default plugins for PNG, JPEG, GIF, and SVG compression."
+---
+
+<Info>
+  imagemin CLI requires **Node.js >=18**. Run `node --version` before proceeding and upgrade if needed.
+</Info>
+
+<Steps>
+  <Step title="Install imagemin CLI">
+    Install the CLI globally so the `imagemin` command is available anywhere on your system.
+
+    ```bash
+    npm install --global imagemin-cli
+    ```
+  </Step>
+
+  <Step title="Verify the installation">
+    Confirm the binary is on your `PATH` and print the help text.
+
+    ```bash
+    imagemin --help
+    ```
+
+    Expected output:
+
+    ```
+    Usage
+      $ imagemin <path|glob> ... --out-dir=build [--plugin=<name> ...]
+      $ imagemin <file> > <output>
+      $ cat <file> | imagemin > <output>
+
+    Options
+      --plugin, -p   Override the default plugins
+      --out-dir, -o  Output directory
+
+    Examples
+      $ imagemin images/* --out-dir=build
+      $ imagemin foo.png > foo-optimized.png
+      $ cat foo.png | imagemin > foo-optimized.png
+      $ imagemin foo.png --plugin=pngquant > foo-optimized.png
+      $ imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+      # Non-Windows platforms may support the short CLI syntax for array arguments
+      $ imagemin foo.png --plugin.pngquant.quality={0.1,0.2} > foo-optimized.png
+      $ imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+    ```
+  </Step>
+
+  <Step title="Install the default plugins">
+    The four default plugins — `imagemin-gifsicle`, `imagemin-jpegtran`, `imagemin-optipng`, and `imagemin-svgo` — are listed as `optionalDependencies` and may not be installed automatically in all environments. Install them explicitly to enable out-of-the-box support for GIF, JPEG, PNG, and SVG.
+
+    <CodeGroup>
+
+    ```bash All default plugins
+    npm install --global imagemin-gifsicle imagemin-jpegtran imagemin-optipng imagemin-svgo
+    ```
+
+    ```bash Individual plugins
+    npm install --global imagemin-gifsicle
+    npm install --global imagemin-jpegtran
+    npm install --global imagemin-optipng
+    npm install --global imagemin-svgo
+    ```
+
+    </CodeGroup>
+  </Step>
+</Steps>
+
+## What happens if a plugin is missing
+
+If imagemin CLI cannot resolve a plugin at runtime, it prints an error and exits with a non-zero status code:
+
+```
+Unknown plugin: <name>
+
+Did you forget to install the plugin?
+You can install it with:
+
+  $ npm install -g imagemin-<name>
+```
+
+<Warning>
+  If you override the default plugins with `--plugin` and reference a plugin that is not installed globally, the same error will appear. Install the plugin with `npm install --global imagemin-<name>` before running the command.
+</Warning>
+
+## Default plugins reference
+
+| Plugin | Format | Install command |
+|--------|--------|-----------------|
+| `imagemin-gifsicle` | GIF | `npm install --global imagemin-gifsicle` |
+| `imagemin-jpegtran` | JPEG / JPG | `npm install --global imagemin-jpegtran` |
+| `imagemin-optipng` | PNG | `npm install --global imagemin-optipng` |
+| `imagemin-svgo` | SVG | `npm install --global imagemin-svgo` |

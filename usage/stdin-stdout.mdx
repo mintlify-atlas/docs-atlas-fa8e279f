@@ -1,0 +1,61 @@
+---
+title: "Stdin and stdout"
+description: "Pipe image data into imagemin via stdin or redirect optimized output to a file using stdout."
+---
+
+Imagemin CLI supports Unix-style piping. When no file paths are given as positional arguments, it reads from stdin and writes the optimized result to stdout.
+
+## How it works internally
+
+When imagemin detects that no file path arguments were provided (`cli.input.length === 0`), it reads the full stdin buffer with `getStdin.buffer()`. The raw bytes are then passed to `imagemin.buffer()`, and the optimized result is written with `process.stdout.write()`.
+
+When a single file path is given (without `--out-dir`), the same stdout path is used: the result of `imagemin()` is written via `process.stdout.write(files[0].data)`.
+
+## Usage
+
+<Tabs>
+  <Tab title="Redirect output">
+    Provide the input file as a positional argument and redirect stdout to the destination.
+
+    ```bash
+    imagemin foo.png > foo-optimized.png
+    ```
+  </Tab>
+  <Tab title="Pipe from stdin">
+    Pipe a file into imagemin and redirect its stdout output to a new file.
+
+    ```bash
+    cat foo.png | imagemin > foo-optimized.png
+    ```
+
+    Any tool that writes image bytes to stdout can be used in place of `cat`.
+  </Tab>
+</Tabs>
+
+## When to use piping vs --out-dir
+
+| Scenario | Recommended approach |
+|---|---|
+| Optimizing a single file | Pipe or redirect: `imagemin foo.png > foo-optimized.png` |
+| Integrating with another CLI tool | Stdin pipe: `cat foo.png \| imagemin > out.png` |
+| Processing multiple files at once | `--out-dir`: `imagemin images/* --out-dir=build` |
+
+<Note>
+  No progress spinner or summary message is printed when writing to stdout. Output is the raw optimized bytes only, making it safe to pipe into other programs or redirect to a file.
+</Note>
+
+## Limitation: multiple files cannot be written to stdout
+
+<Warning>
+  Stdout accepts only a single file's data. If a glob pattern or multiple paths resolve to more than one file and `--out-dir` is not provided, imagemin exits with:
+
+  ```bash
+  Cannot write multiple files to stdout, specify `--out-dir`
+  ```
+
+  Switch to `--out-dir` when working with more than one input file:
+
+  ```bash
+  imagemin images/* --out-dir=build
+  ```
+</Warning>

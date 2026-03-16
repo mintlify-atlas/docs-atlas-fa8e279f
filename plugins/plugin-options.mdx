@@ -1,0 +1,99 @@
+---
+title: "Plugin options"
+description: "Pass per-plugin configuration to imagemin CLI using dot-notation flags."
+---
+
+You can pass options to a specific plugin using dot-notation on the `--plugin` flag:
+
+```
+--plugin.<name>.<option>=<value>
+```
+
+For example, to set the `quality` option on `pngquant`:
+
+```bash
+imagemin foo.png --plugin.pngquant.quality=0.9 > foo-optimized.png
+```
+
+## Single values
+
+Assign a single value directly:
+
+```bash
+imagemin foo.png --plugin.pngquant.quality=0.9 > foo-optimized.png
+```
+
+## Array values
+
+Some plugins accept options that take a range or list of values. There are two ways to pass an array:
+
+<Tabs>
+  <Tab title="Repeat the flag">
+    Works on all platforms:
+
+    ```bash
+    imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+    ```
+  </Tab>
+  <Tab title="Brace expansion">
+    Shorter syntax supported on non-Windows platforms:
+
+    ```bash
+    imagemin foo.png --plugin.pngquant.quality={0.1,0.2} > foo-optimized.png
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+Brace expansion (`{0.1,0.2}`) is a shell feature. It is not supported on Windows Command Prompt or PowerShell. Use the repeated-flag form for cross-platform scripts.
+</Warning>
+
+## Multiple options on one plugin
+
+Combine multiple dot-notation flags for the same plugin in a single command:
+
+```bash
+imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+```
+
+## How options are processed
+
+The CLI collects all `--plugin.*` flags and groups them by plugin name. Each unique plugin name becomes a key in an options map, and the collected options are passed directly to the plugin function:
+
+```js
+// Simplified from cli.js normalizePluginOptions
+const pluginOptionsMap = {};
+for (const v of arrify(plugin)) {
+  Object.assign(
+    pluginOptionsMap,
+    typeof v === 'object' ? v : {[v]: {}},
+  );
+}
+```
+
+The result is an array of `[pluginName, optionsObject]` pairs, one entry per plugin.
+
+## Examples
+
+<AccordionGroup>
+  <Accordion title="pngquant: set quality range">
+    ```bash
+    imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+    ```
+
+    Non-Windows shorthand:
+
+    ```bash
+    imagemin foo.png --plugin.pngquant.quality={0.1,0.2} > foo-optimized.png
+    ```
+  </Accordion>
+  <Accordion title="webp: set quality and preset">
+    ```bash
+    imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+    ```
+  </Accordion>
+</AccordionGroup>
+
+<Info>
+The available options for each plugin depend on the plugin itself. Refer to the npm page of the specific `imagemin-*` package for its supported options.
+</Info>

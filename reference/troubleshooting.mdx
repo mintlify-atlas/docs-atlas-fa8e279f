@@ -1,0 +1,126 @@
+---
+title: "Troubleshooting"
+description: "Solutions to common errors and unexpected behavior when running the imagemin CLI."
+---
+
+<AccordionGroup>
+
+  <Accordion title='"Specify at least one file path"'>
+    **Cause:** No input files were provided and stdin is a TTY (i.e. you ran `imagemin` with no
+    arguments in an interactive terminal).
+
+    imagemin requires either a file path, a glob pattern, or data piped via stdin. When none of
+    those are present it exits with this error.
+
+    <Steps>
+      <Step title="Pass a file path or glob pattern">
+        ```bash
+        imagemin images/* --out-dir=build
+        ```
+      </Step>
+      <Step title="Or pipe a file via stdin">
+        ```bash
+        cat foo.png | imagemin > foo-optimized.png
+        ```
+      </Step>
+    </Steps>
+  </Accordion>
+
+  <Accordion title='"Unknown plugin: <name>"'>
+    **Cause:** imagemin tried to load `imagemin-<name>` but the package is not installed globally.
+    This happens when you pass a plugin name with `--plugin` that has not been installed.
+
+    <Warning>
+      imagemin will exit with code `1` immediately after printing this message. No images will be
+      processed.
+    </Warning>
+
+    <Steps>
+      <Step title="Install the missing plugin globally">
+        ```bash
+        npm install -g imagemin-<name>
+        ```
+
+        For example, to install `pngquant`:
+
+        ```bash
+        npm install -g imagemin-pngquant
+        ```
+      </Step>
+      <Step title="Retry your command">
+        ```bash
+        imagemin foo.png --plugin=pngquant > foo-optimized.png
+        ```
+      </Step>
+    </Steps>
+
+    <Note>
+      The four default plugins (`gifsicle`, `jpegtran`, `optipng`, `svgo`) are listed as optional
+      dependencies and are installed automatically with `npm install -g imagemin-cli`. Third-party
+      plugins must be installed separately.
+    </Note>
+  </Accordion>
+
+  <Accordion title='"Cannot write multiple files to stdout, specify `--out-dir`"'>
+    **Cause:** You provided more than one input file (or a glob that matched multiple files) but
+    did not include the `--out-dir` flag. imagemin can only write a single file to stdout.
+
+    <Steps>
+      <Step title="Add the --out-dir flag">
+        ```bash
+        imagemin images/* --out-dir=build
+        ```
+      </Step>
+    </Steps>
+
+    If you genuinely want to process a single file and redirect its output, make sure the input
+    resolves to exactly one file:
+
+    ```bash
+    imagemin foo.png > foo-optimized.png
+    ```
+  </Accordion>
+
+  <Accordion title="Plugin produces no output or no size reduction">
+    **Cause:** Some images are already fully optimized. When imagemin cannot reduce an image's file
+    size further it skips writing that file — this is expected behavior, not an error.
+
+    <Note>
+      When using `--out-dir`, the final count printed (e.g. `3 images minified`) reflects only the
+      files that were actually written. Files that could not be reduced further are omitted from
+      this count.
+    </Note>
+
+    If you believe an image should be reduced but is not, try a different plugin or adjust the
+    plugin's quality options:
+
+    ```bash
+    imagemin foo.png --plugin.pngquant.quality=0.6 > foo-optimized.png
+    ```
+  </Accordion>
+
+  <Accordion title="Brace expansion not working on Windows">
+    **Cause:** The `{0.1,0.2}` shorthand for array arguments is a Unix shell feature (brace
+    expansion). It is not available in Windows cmd or PowerShell and will be passed as a literal
+    string, producing unexpected results.
+
+    <Warning>
+      Do not use brace expansion syntax on Windows. The value will not be parsed as an array.
+    </Warning>
+
+    **Workaround:** Repeat the flag once for each value:
+
+    <CodeGroup>
+
+    ```bash Unix
+    imagemin foo.png --plugin.pngquant.quality={0.1,0.2} > foo-optimized.png
+    ```
+
+    ```bash Windows
+    imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+    ```
+
+    </CodeGroup>
+  </Accordion>
+
+</AccordionGroup>

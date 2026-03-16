@@ -1,0 +1,53 @@
+---
+title: "Introduction"
+description: "imagemin CLI is a command-line tool for minifying PNG, JPEG, GIF, SVG, and WebP images using the imagemin Node.js library."
+---
+
+imagemin CLI wraps the [imagemin](https://github.com/imagemin/imagemin) Node.js library to bring lossless and lossy image compression to your terminal. Pass individual files, glob patterns, or pipe data through stdin/stdout — imagemin handles the rest through a composable plugin system.
+
+<Columns cols={2}>
+  <Card title="Glob patterns" icon="folder-open">
+    Process entire directories at once using glob syntax: `imagemin images/* --out-dir=build`
+  </Card>
+  <Card title="stdin/stdout piping" icon="arrow-right-arrow-left">
+    Pipe images through standard streams: `cat foo.png | imagemin > foo-optimized.png`
+  </Card>
+  <Card title="Plugin system" icon="puzzle-piece">
+    Swap or extend compression behaviour with any `imagemin-*` plugin via `--plugin`.
+  </Card>
+  <Card title="Default plugins included" icon="box">
+    Ships with gifsicle, jpegtran, optipng, and svgo as optional dependencies — zero extra setup for most formats.
+  </Card>
+</Columns>
+
+## Supported formats
+
+The four default plugins together cover the most common image formats on the web:
+
+| Format | Plugin | Type |
+|--------|--------|------|
+| GIF | `imagemin-gifsicle` | Lossless |
+| JPEG / JPG | `imagemin-jpegtran` | Lossless |
+| PNG | `imagemin-optipng` | Lossless |
+| SVG | `imagemin-svgo` | Lossless |
+| WebP | any compatible plugin (e.g. `imagemin-webp`) | Configurable |
+
+<Note>
+  WebP output requires installing a separate plugin such as `imagemin-webp`. The default plugin set does not include a WebP plugin out of the box, but the `--plugin` flag makes it easy to add one.
+</Note>
+
+## How it relates to the imagemin library
+
+imagemin CLI is a thin command-line interface over the [`imagemin`](https://github.com/imagemin/imagemin) Node.js library (v9). Every compression operation — including plugin loading, buffer handling, and file writing — is delegated to the library. If you encounter unexpected output or compression artefacts, the [imagemin issue tracker](https://github.com/imagemin/imagemin/issues) is the right place to report them.
+
+## Requirements
+
+<Info>
+  imagemin CLI requires **Node.js >=18**. Run `node --version` to check your current version before installing.
+</Info>
+
+## Next steps
+
+<Card title="Installation" icon="download" href="/installation">
+  Install imagemin CLI globally and set up the default plugins.
+</Card>

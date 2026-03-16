@@ -1,0 +1,92 @@
+---
+title: "Basic usage"
+description: "Run imagemin from the command line to minify a single file or a directory of images."
+---
+
+Imagemin CLI accepts one or more file paths (or glob patterns) and writes optimized images either to stdout or to an output directory.
+
+## Minify a single file
+
+<Steps>
+  <Step title="Run imagemin with a file path">
+    Pass the input file as a positional argument and redirect stdout to the destination file.
+
+    ```bash
+    imagemin foo.png > foo-optimized.png
+    ```
+
+    The optimized bytes are written directly to stdout. Use shell redirection (`>`) to save them to a file.
+  </Step>
+
+  <Step title="Verify the output">
+    Open `foo-optimized.png` and confirm it is smaller than the original. No console output is printed when writing to stdout.
+  </Step>
+</Steps>
+
+## Minify a directory of images
+
+<Steps>
+  <Step title="Provide a glob pattern and an output directory">
+    Use `--out-dir` (or its shorthand `-o`) to write all minified files into a destination directory.
+
+    ```bash
+    imagemin images/* --out-dir=build
+    ```
+
+    You can also use the `-o` shorthand:
+
+    ```bash
+    imagemin images/* -o build
+    ```
+  </Step>
+
+  <Step title="Check the result">
+    When `--out-dir` is used, imagemin prints a summary after it finishes:
+
+    ```bash
+    3 images minified
+    ```
+
+    The count reflects how many files were processed and written to the output directory.
+  </Step>
+</Steps>
+
+## Error conditions
+
+<Warning>
+  If you run `imagemin` with no arguments and no piped stdin, it exits immediately with an error:
+
+  ```bash
+  Specify at least one file path
+  ```
+
+  Always provide at least one file path or pipe data from stdin.
+</Warning>
+
+<Warning>
+  If a glob pattern matches more than one file and `--out-dir` is not specified, imagemin cannot write all results to stdout and exits with:
+
+  ```bash
+  Cannot write multiple files to stdout, specify `--out-dir`
+  ```
+
+  Use `--out-dir` whenever your input expands to multiple files.
+</Warning>
+
+## Quick reference
+
+<CodeGroup>
+
+```bash Single file to stdout
+imagemin foo.png > foo-optimized.png
+```
+
+```bash Directory with --out-dir
+imagemin images/* --out-dir=build
+```
+
+```bash Directory with -o shorthand
+imagemin images/* -o build
+```
+
+</CodeGroup>

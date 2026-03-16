@@ -1,0 +1,124 @@
+---
+title: "Default plugins"
+description: "The four plugins imagemin CLI uses by default and how to install them."
+---
+
+imagemin CLI ships with four default plugins covering the most common image formats. They are declared as `optionalDependencies`, which means they are **not** automatically installed when you install `imagemin-cli`. You must install them separately.
+
+<Note>
+If a default plugin is missing, imagemin CLI will print an error and exit. Install the plugins for the formats you need before running the CLI.
+</Note>
+
+## Install all default plugins at once
+
+```bash
+npm install --global imagemin-gifsicle imagemin-jpegtran imagemin-optipng imagemin-svgo
+```
+
+## Plugins
+
+### imagemin-gifsicle
+
+Optimizes GIF images using [Gifsicle](https://www.lcdf.org/gifsicle/).
+
+| | |
+|---|---|
+| Format | GIF |
+| Version | `^7.0.0` |
+| npm | `imagemin-gifsicle` |
+
+**Install**
+
+```bash
+npm install --global imagemin-gifsicle
+```
+
+**Usage**
+
+```bash
+imagemin animation.gif > animation-optimized.gif
+```
+
+---
+
+### imagemin-jpegtran
+
+Losslessly optimizes JPEG images using [jpegtran](https://jpegclub.org/jpegtran/).
+
+| | |
+|---|---|
+| Format | JPEG |
+| Version | `^7.0.0` |
+| npm | `imagemin-jpegtran` |
+
+**Install**
+
+```bash
+npm install --global imagemin-jpegtran
+```
+
+**Usage**
+
+```bash
+imagemin photo.jpg > photo-optimized.jpg
+```
+
+---
+
+### imagemin-optipng
+
+Losslessly optimizes PNG images using [OptiPNG](http://optipng.sourceforge.net/).
+
+| | |
+|---|---|
+| Format | PNG |
+| Version | `^8.0.0` |
+| npm | `imagemin-optipng` |
+
+**Install**
+
+```bash
+npm install --global imagemin-optipng
+```
+
+**Usage**
+
+```bash
+imagemin image.png > image-optimized.png
+```
+
+---
+
+### imagemin-svgo
+
+Optimizes SVG files using [SVGO](https://github.com/svg/svgo).
+
+| | |
+|---|---|
+| Format | SVG |
+| Version | `^10.0.1` |
+| npm | `imagemin-svgo` |
+
+**Install**
+
+```bash
+npm install --global imagemin-svgo
+```
+
+**Usage**
+
+```bash
+imagemin icon.svg > icon-optimized.svg
+```
+
+---
+
+## Processing multiple formats at once
+
+Because all four default plugins are active simultaneously, a single command can process a mixed set of images:
+
+```bash
+imagemin images/* --out-dir=build
+```
+
+Each file is routed to the correct plugin based on its format.

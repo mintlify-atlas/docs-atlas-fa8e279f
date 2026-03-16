@@ -1,0 +1,123 @@
+---
+title: "CLI options"
+description: "Full reference for every flag and usage pattern supported by the imagemin command."
+---
+
+## Usage
+
+```bash
+imagemin <path|glob> ... --out-dir=build [--plugin=<name> ...]
+imagemin <file> > <output>
+cat <file> | imagemin > <output>
+```
+
+## Help output
+
+```bash
+$ imagemin --help
+
+  Usage
+    $ imagemin <path|glob> ... --out-dir=build [--plugin=<name> ...]
+    $ imagemin <file> > <output>
+    $ cat <file> | imagemin > <output>
+
+  Options
+    --plugin, -p   Override the default plugins
+    --out-dir, -o  Output directory
+
+  Examples
+    $ imagemin images/* --out-dir=build
+    $ imagemin foo.png > foo-optimized.png
+    $ cat foo.png | imagemin > foo-optimized.png
+    $ imagemin foo.png --plugin=pngquant > foo-optimized.png
+    $ imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+    # Non-Windows platforms may support the short CLI syntax for array arguments
+    $ imagemin foo.png --plugin.pngquant.quality={0.1,0.2} > foo-optimized.png
+    $ imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+```
+
+## Flags
+
+<ParamField path="--plugin" type="string[]" default="['gifsicle', 'jpegtran', 'optipng', 'svgo']">
+  Override the default plugins. Specify the plugin name without the `imagemin-` prefix. Can be
+  repeated multiple times to apply more than one plugin.
+
+  Shorthand: `-p`
+
+  ```bash
+  imagemin foo.png --plugin=pngquant > foo-optimized.png
+  ```
+</ParamField>
+
+<ParamField path="--out-dir" type="string">
+  Directory to write minified images to. When omitted, output is written to stdout.
+
+  Shorthand: `-o`
+
+  ```bash
+  imagemin images/* --out-dir=build
+  ```
+</ParamField>
+
+## Plugin options via dot notation
+
+Pass options directly to a plugin using dot notation on the `--plugin` flag:
+
+```
+--plugin.<name>.<option>=<value>
+```
+
+This lets you configure any plugin option without writing a config file. The `<name>` segment is
+the plugin name without the `imagemin-` prefix.
+
+**Examples:**
+
+```bash
+# Set pngquant quality range
+imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+```
+
+```bash
+# Set webp quality and preset
+imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+```
+
+<Note>
+  On non-Windows platforms, you can use brace expansion as a shorthand for array arguments:
+
+  ```bash
+  imagemin foo.png --plugin.pngquant.quality={0.1,0.2} > foo-optimized.png
+  ```
+
+  This is a shell feature and is not available in Windows cmd or PowerShell. On Windows, repeat
+  the flag instead:
+
+  ```bash
+  imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+  ```
+</Note>
+
+## Default plugins
+
+When `--plugin` is not specified, imagemin runs the following four plugins:
+
+| Plugin | Handles |
+| --- | --- |
+| `imagemin-gifsicle` | GIF |
+| `imagemin-jpegtran` | JPEG |
+| `imagemin-optipng` | PNG |
+| `imagemin-svgo` | SVG |
+
+Specifying `--plugin` replaces this entire default set. To use a non-default plugin such as
+`imagemin-pngquant`, pass it explicitly:
+
+```bash
+imagemin foo.png --plugin=pngquant > foo-optimized.png
+```
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Success |
+| `1` | Error — no file specified, unknown plugin, or multiple input files without `--out-dir` |

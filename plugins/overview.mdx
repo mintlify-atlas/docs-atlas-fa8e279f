@@ -1,0 +1,69 @@
+---
+title: "Plugins overview"
+description: "How imagemin CLI uses plugins to compress different image formats."
+---
+
+imagemin CLI delegates all compression work to plugins. Each plugin handles one image format and wraps a dedicated optimization tool. When you run `imagemin`, it loads the relevant plugins and passes your images through them.
+
+## How plugins are loaded
+
+Plugins are resolved dynamically at runtime using the pattern `imagemin-<name>`. When you specify `--plugin=pngquant`, the CLI runs:
+
+```js
+await import('imagemin-pngquant')
+```
+
+The plugin package must be installed in a location Node.js can resolve — typically a global install when using the CLI globally.
+
+## Default plugins
+
+When you run `imagemin` without a `--plugin` flag, it uses four built-in defaults:
+
+| Plugin | Format | Package |
+|---|---|---|
+| `gifsicle` | GIF | `imagemin-gifsicle` |
+| `jpegtran` | JPEG | `imagemin-jpegtran` |
+| `optipng` | PNG | `imagemin-optipng` |
+| `svgo` | SVG | `imagemin-svgo` |
+
+These are listed as `optionalDependencies` in imagemin CLI's `package.json`, so they are not guaranteed to be installed automatically. See [Default plugins](/plugins/default-plugins) for install instructions.
+
+## Overriding plugins
+
+Use `--plugin` (or `-p`) to replace the default plugin list entirely:
+
+```bash
+imagemin foo.png --plugin=pngquant > foo-optimized.png
+```
+
+<Warning>
+Specifying `--plugin` replaces **all** defaults. If you pass `--plugin=pngquant`, none of the four default plugins will run — only `pngquant`.
+</Warning>
+
+You can specify multiple plugins by repeating the flag:
+
+```bash
+imagemin foo.png --plugin=pngquant --plugin=svgo > foo-optimized.png
+```
+
+## Plugin naming convention
+
+Any npm package that follows the `imagemin-*` naming convention can be used as a plugin. Pass the part after `imagemin-` as the flag value:
+
+- Package `imagemin-pngquant` → `--plugin=pngquant`
+- Package `imagemin-webp` → `--plugin=webp`
+- Package `imagemin-mozjpeg` → `--plugin=mozjpeg`
+
+## Plugin pages
+
+<CardGroup cols={2}>
+  <Card title="Default plugins" icon="box" href="/plugins/default-plugins">
+    The four plugins bundled with imagemin CLI and how to install them.
+  </Card>
+  <Card title="Custom plugins" icon="puzzle" href="/plugins/custom-plugins">
+    How to use any `imagemin-*` package in place of the defaults.
+  </Card>
+  <Card title="Plugin options" icon="sliders" href="/plugins/plugin-options">
+    Pass per-plugin configuration using dot-notation flags.
+  </Card>
+</CardGroup>

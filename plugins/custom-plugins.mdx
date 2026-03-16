@@ -1,0 +1,76 @@
+---
+title: "Custom plugins"
+description: "How to use any imagemin-* package in place of the default plugins."
+---
+
+You can replace the default plugin set with any `imagemin-*` package from npm using the `--plugin` (or `-p`) flag.
+
+## How it works
+
+Passing `--plugin` overrides the **entire** default plugin list. The defaults — `gifsicle`, `jpegtran`, `optipng`, and `svgo` — are no longer used. Only the plugins you specify are loaded.
+
+## Steps to use a custom plugin
+
+<Steps>
+  <Step title="Install the plugin globally">
+    The plugin package must be installed where Node.js can find it. For a globally installed CLI, install globally:
+
+    ```bash
+    npm install --global imagemin-pngquant
+    ```
+  </Step>
+  <Step title="Run imagemin with the plugin flag">
+    Pass the plugin name (the part after `imagemin-`) to `--plugin`:
+
+    ```bash
+    imagemin foo.png --plugin=pngquant > foo-optimized.png
+    ```
+  </Step>
+</Steps>
+
+## Using multiple plugins
+
+Repeat the `--plugin` flag to load more than one plugin:
+
+```bash
+imagemin foo.png --plugin=pngquant --plugin=svgo > foo-optimized.png
+```
+
+## WebP conversion example
+
+To convert a PNG to WebP, use `imagemin-webp`:
+
+```bash
+npm install --global imagemin-webp
+imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+```
+
+See [Plugin options](/plugins/plugin-options) for the full dot-notation syntax.
+
+## Error: plugin not found
+
+If the specified plugin is not installed, imagemin CLI prints the following error and exits:
+
+```
+Unknown plugin: pngquant
+
+Did you forget to install the plugin?
+You can install it with:
+
+  $ npm install -g imagemin-pngquant
+```
+
+<Tip>
+The error message includes the exact install command for the missing plugin. Copy and run it, then retry.
+</Tip>
+
+## Plugin naming convention
+
+Every `imagemin-*` npm package can be used as a plugin. The value you pass to `--plugin` is the package name with the `imagemin-` prefix removed:
+
+| npm package | `--plugin` value |
+|---|---|
+| `imagemin-pngquant` | `pngquant` |
+| `imagemin-webp` | `webp` |
+| `imagemin-mozjpeg` | `mozjpeg` |
+| `imagemin-gifsicle` | `gifsicle` |
